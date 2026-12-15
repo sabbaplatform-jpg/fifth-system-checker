@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 import { score, validate } from "@/lib/scoring";
+import { sendResultEmails } from "@/lib/email";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -49,5 +50,23 @@ export async function POST(req: Request) {
     console.error("Supabase insert failed", error);
     return NextResponse.json({ error: "We couldn’t save your results. Please try again." }, { status: 500 });
   }
+  // Email the results link to the lead and alert Fifth System. A failed email never blocks the results page.
+  try {
+    await sendResultEmails({
+      id: data.id,
+      name,
+      email,
+      company,
+      score: result.score,
+      band: result.band.label,
+      deadlineRisk: result.deadlineRisk,
+      gaps: result.gaps,
+      source: body.source ? String(body.source).slice(0, 40) : null,
+      marketing: Boolean(body.marketing),
+    });
+  } catch (err) {
+    console.error("Result emails failed", err);
+  }
+
   return NextResponse.json({ id: data.id });
 }
