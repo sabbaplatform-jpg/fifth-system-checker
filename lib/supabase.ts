@@ -32,3 +32,6 @@ export interface AssessmentRow {
 }
 
 export const paidEnabled = () => process.env.PAID_ENABLED === "true";
+
+// While paid mode is off, the full report is free for everyone. Once it is on, only paid reports unlock.
+export const reportUnlocked = (row: { paid: boolean }) => row.paid || !paidEnabled();

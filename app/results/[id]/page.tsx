@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { paidEnabled } from "@/lib/supabase";
+import { paidEnabled, reportUnlocked } from "@/lib/supabase";
 import { loadAssessment } from "@/lib/assessments";
 import { score } from "@/lib/scoring";
 import { AREAS } from "@/lib/questions";
@@ -57,7 +57,8 @@ export default async function Results({ params, searchParams }: { params: { id: 
         ))}
         {r.gaps.length > 3 && (
           <p style={{ fontSize: 14, color: "var(--muted)", marginTop: 14 }}>
-            We found {r.gaps.length - 3} more gap{r.gaps.length - 3 === 1 ? "" : "s"} in your answers.
+            We found {r.gaps.length - 3} more gap{r.gaps.length - 3 === 1 ? "" : "s"} in your answers
+            {reportUnlocked(row) ? ": all of them are in your full report, with steps to fix each one." : "."}
           </p>
         )}
 
@@ -71,7 +72,7 @@ export default async function Results({ params, searchParams }: { params: { id: 
             </p>
           </form>
         )}
-        {row.paid && (
+        {reportUnlocked(row) && (
           <p style={{ marginTop: 18 }}>
             <a className="btn" href={`/report/${row.id}`}>Open your full report →</a>
           </p>

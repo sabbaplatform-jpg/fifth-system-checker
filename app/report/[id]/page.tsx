@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { score } from "@/lib/scoring";
+import { reportUnlocked, paidEnabled } from "@/lib/supabase";
 import { AREAS } from "@/lib/questions";
 import { loadAssessment } from "@/lib/assessments";
 import PrintButton from "@/components/PrintButton";
@@ -9,11 +10,13 @@ export const dynamic = "force-dynamic";
 export default async function Report({ params }: { params: { id: string } }) {
   const row = await loadAssessment(params.id);
   if (!row) notFound();
-  if (!row.paid) redirect(`/results/${row.id}`);
+  if (!reportUnlocked(row)) redirect(`/results/${row.id}`);
+  const booking = process.env.NEXT_PUBLIC_BOOKING_URL || "mailto:hello@fifthsystem.com";
   const r = score(row.answers);
   const date = new Date(row.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
+    <>
     <section className="glass">
       <p className="eyebrow">Full readiness report · {date}</p>
       <h1>{row.company}</h1>
@@ -59,8 +62,18 @@ export default async function Report({ params }: { params: { id: string } }) {
       <p className="fine">
         This report gives general readiness guidance based on the answers submitted on {date}. It is not tax or legal
         advice. Check requirements against current guidance from the UAE Ministry of Finance and Federal Tax Authority.
-        The report fee is credited against Fifth System implementation work booked within 60 days.
+        {paidEnabled() && " The report fee is credited against Fifth System implementation work booked within 60 days."}
       </p>
     </section>
+
+    <section className="cta noprint" style={{ marginTop: 18 }}>
+      <h2>Want these gaps closed for you?</h2>
+      <p>
+        Fifth System takes UAE SMEs from readiness to go-live: data clean-up, mapping, testing, training and a managed
+        cutover with your accredited provider.
+      </p>
+      <a className="btn" href={booking}>Book a readiness call →</a>
+    </section>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/supabase";
+import { db, paidEnabled } from "@/lib/supabase";
 import { score, validate } from "@/lib/scoring";
 import { sendResultEmails } from "@/lib/email";
 
@@ -63,6 +63,8 @@ export async function POST(req: Request) {
       gaps: result.gaps,
       source: body.source ? String(body.source).slice(0, 40) : null,
       marketing: Boolean(body.marketing),
+      areas: result.areas,
+      fullReport: !paidEnabled(),
     });
   } catch (err) {
     console.error("Result emails failed", err);
